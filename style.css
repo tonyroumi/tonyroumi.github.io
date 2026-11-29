@@ -553,11 +553,18 @@ footer {
 
 /* Diagram image at its natural aspect ratio */
 .paper-diagram {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.paper-diagram img {
   display: block;
   width: 100%;
   height: auto;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  background: #fff;
+  /* Show grayscale diagrams as a dark panel with light ink in both themes */
+  filter: invert(0.9);
 }
 
 /* 16:9 frame for a single video, image or iframe */

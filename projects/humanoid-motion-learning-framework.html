@@ -38,7 +38,7 @@
 
     <section class="project-overview" id="overview">
       <p>
-        This project explores how reference motions can be used to learn and compose task-driven behaviors on a humanoid robot within a single policy. 
+        This project explores how reference motions can be used to learn task-driven behaviors and then composed within a single policy for a humanoid robot. 
         Building on
         <a href="https://arxiv.org/abs/2104.02180" target="_blank" rel="noopener noreferrer">Adversarial Motion Priors</a>
         and
@@ -72,71 +72,21 @@
     </section>
 
     <h2 id="framework">Methodology</h2>
-    <p> A single policy is conditioned on proprioceptive observations, 
-      continuous task commands, discrete behavior signals,
-      and a motion phase. </p>
+    <p> A single policy is conditioned on proprioceptive observations \(s_t\),
+      continuous task commands \(c_t\), discrete behavior signals \(b_t\),
+      and a motion phase \(\phi_t\). </p>
     <p class="math-display">\[ a_t \sim \pi_\theta(\cdot \mid s_t, c_t, b_t, \phi_t) \]</p>
     <br>
     <p>
-      Different motions receive different weighted rewards.
+      Reward terms and their respective weights are determined by the active behavior.
      </p>
     <p class="math-display">\[ r_t = r_{\text{task}}^{(b_t)} + \lambda_{\text{track}}^{(b_t)} r_{\text{track}} + \lambda_{\text{AMP}}^{(b_t)} r_{\text{AMP}}\]</p>
     <br>
-    <p> Behaviors are triggered mid episode, then return to steady-state.</p>
+    <p> Reference motions may be initialized at arbitary phases during episode initialization, however, triggered mid-episode behaviors will begin at phase zero.</p>
     <figure class="paper-figure">
-      <img class="paper-diagram" src="../assets/trigger.png" alt="Behavior trigger diagram" />
+      <div class="paper-diagram"><img src="../assets/trigger.svg" alt="Behavior trigger diagram" /></div>
     </figure>
     </p>
-    <h2>Framework</h2>
-    <p>
-      A manifest defines which motion clips to sample from and their respective environment configuration.
-    </p>
-    <pre><code>motions:
-  walk_to_goal:
-    file: data/locomotion/walk.npz
-    sample_prob: 0.55
-    amp: 2.0
-
-    commands:
-      goal_x: [-5.0, 5.0]
-      goal_y: [-5.0, 5.0]
-
-    zero_command_prob: 0.25
-
-    rewards:
-      progress:
-        weight: 3.0
-        scale: 30.0
-      target_hit:
-        weight: 1.0
-        scale: 0.5
-
-    termination:
-      unhealthy:
-
-  jump:
-    file: data/jump/standing_broad_jump.npz
-    sample_prob: 0.35
-    trigger: binary_key_0
-    amp: 0.0
-    random_start: true
-
-    rewards:
-      heading_motion_tracking:
-        weight: 20.0
-        dof_scale: 0.5
-        key_body_scale: 0.5
-      action_rate_l2:
-        weight: 0.5
-        scale: 1.0
-      joint_acc:
-        weight: 0.1
-        scale: 1.0e-4
-
-    termination:
-      unhealthy:
-      deviation_from_motion:
-        threshold: 3.0</code></pre>
 
     <h2 id="experiments">Experiments</h2>
     <p>
@@ -164,7 +114,36 @@
         </div>
       </div>
     </div>
+    
     <br>
+        <p>
+      The policy learns point-goal locomotion through a combination of task rewards and adversarial imitation, while two dance motions are learned through explicit motion tracking and phase conditioning.
+    </p>
+
+    <h2>Discussion and Limitations</h2>
+    <p>
+      All observations and motion tracking objectives are expressed in the
+      robot's local frame. 
+    </p>
+
+    <p>
+      Precise crediting of transitions between behaviors was difficult. When a new
+      reference motion is triggered, the robot is often nowhere near that
+      motion's initial configuration. The start of the clip then asks for
+      something the robot can never do.
+    </p>
+
+    <p>
+      Balancing objectives was delicate. Tracking,
+      task, and adversarial style rewards interact with each other, and the
+      resulting behavior was quite sensitive to how they were weighted.
+      Adversarial imitation was prone to mode collapse for some behaviors.
+    </p>
+
+    <p>
+      Overall, the approach depends heavily on reward weighting, and each new behavior usually meant
+      another round of tuning. Better-normalized objectives would help mitigate.
+    </p>
 
     <footer>
       <span>&copy; <span id="year"></span> Anthony Roumi.</span> <span>Site design inspired by <a href="https://www.nicklashansen.com/" target="_blank" rel="noopener noreferrer">Nicklas Hansen</a>.</span>
