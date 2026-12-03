@@ -46,10 +46,6 @@
         I developed a reinforcement learning framework in IsaacLab that combines adversarial imitation, explicit motion tracking, 
         and task-specific objectives. 
       </p>
-      <p>
-        The framework supports continuous task commands, discrete behavior triggers, and motion-phase conditioning, 
-        allowing transitions to be learned between steady-state motions (e.g., locomotion) and dynamically triggered motions. 
-      </p>
     </section>
 
     <section class="project-demo" id="video">
@@ -61,11 +57,11 @@
       <div class="hero-refs">
         <div class="hero-panel">
           <video src="../assets/walk.mp4" autoplay muted loop playsinline></video>
-          <span class="hero-label">Walk</span>
+          <span class="hero-label">Ref - Walk</span>
         </div>
         <div class="hero-panel">
           <video src="../assets/jump.mp4" autoplay muted loop playsinline></video>
-          <span class="hero-label">Jump</span>
+          <span class="hero-label">Ref - Jump</span>
         </div>
       </div>
     </div>
@@ -82,16 +78,19 @@
      </p>
     <p class="math-display">\[ r_t = r_{\text{task}}^{(b_t)} + \lambda_{\text{track}}^{(b_t)} r_{\text{track}} + \lambda_{\text{AMP}}^{(b_t)} r_{\text{AMP}}\]</p>
     <br>
-    <p> Reference motions may be initialized at arbitary phases during episode initialization, however, triggered mid-episode behaviors will begin at phase zero.</p>
     <figure class="paper-figure">
       <div class="paper-diagram"><img src="../assets/trigger.svg" alt="Behavior trigger diagram" /></div>
     </figure>
-    </p>
+    <p> Reference motions may be initialized at arbitary phases during episode initialization, however, triggered mid-episode behaviors will begin at phase zero.</p>
 
-    <h2 id="experiments">Experiments</h2>
+  </p>
+     <br>
+     <br>
+
+    <!-- <h2 id="experiments">Experiments</h2>
     <p>
       The exact configurations can be found <a href="https://github.com/tonyroumi/move-it-move-it/tree/main/configs">here</a>.
-    </p>
+    </p> -->
 
     <h3>Stylistic Locomotion with Triggered Dance Behaviors</h3>
     <div class="hero-comparison refs-3">
@@ -102,30 +101,27 @@
       <div class="hero-refs">
         <div class="hero-panel">
           <video src="../assets/walk.mp4" autoplay muted loop playsinline></video>
-          <span class="hero-label">Walk</span>
+          <span class="hero-label">Ref - Walk</span>
         </div>
         <div class="hero-panel">
           <video src="../assets/disco_crop.mp4" autoplay muted loop playsinline></video>
-          <span class="hero-label">Disco</span>
+          <span class="hero-label">Ref - Disco</span>
         </div>
         <div class="hero-panel">
           <video src="../assets/step_touch.mp4" autoplay muted loop playsinline></video>
-          <span class="hero-label">Step Touch</span>
+          <span class="hero-label">Ref - Step Touch</span>
         </div>
       </div>
     </div>
-    
     <br>
         <p>
       The policy learns point-goal locomotion through a combination of task rewards and adversarial imitation, while two dance motions are learned through explicit motion tracking and phase conditioning.
     </p>
+    
+    
+    <br>
 
     <h2>Discussion and Limitations</h2>
-    <p>
-      All observations and motion tracking objectives are expressed in the
-      robot's local frame. 
-    </p>
-
     <p>
       Precise crediting of transitions between behaviors was difficult. When a new
       reference motion is triggered, the robot is often nowhere near that
