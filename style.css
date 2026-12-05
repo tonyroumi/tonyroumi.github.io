@@ -551,20 +551,19 @@ footer {
   margin-bottom: 22px;
 }
 
-/* Diagram image at its natural aspect ratio */
-.paper-diagram {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  overflow: hidden;
-}
-
+/* Diagram image at its natural aspect ratio, drawn inline like an equation:
+   transparent background, ink follows the theme's text color. */
 .paper-diagram img {
   display: block;
   width: 100%;
   height: auto;
-  background: #fff;
-  /* Show grayscale diagrams as a dark panel with light ink in both themes */
-  filter: invert(0.9);
+  background: none;
+}
+
+/* Grayscale diagrams: invert so black ink reads as light text and white box
+   fills land near the dark page background (#141517). */
+:root[data-theme="dark"] .paper-diagram img {
+  filter: invert(0.93);
 }
 
 /* 16:9 frame for a single video, image or iframe */

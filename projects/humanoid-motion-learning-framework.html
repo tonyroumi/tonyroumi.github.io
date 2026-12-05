@@ -38,61 +38,186 @@
 
     <section class="project-overview" id="overview">
       <p>
-        This project explores how reference motions can be used to learn task-driven behaviors and then composed within a single policy for a humanoid robot. 
-        Building on
+        This project explores how reference motions can be used to learn and compose
+        behaviors within a single policy for a humanoid robot.
+      </p>
+
+      <p>
+        I developed a reinforcement learning framework in IsaacLab that extends the ideas proposed in
         <a href="https://arxiv.org/abs/2104.02180" target="_blank" rel="noopener noreferrer">Adversarial Motion Priors</a>
         and
-        <a href="https://arxiv.org/abs/1804.02717" target="_blank" rel="noopener noreferrer">DeepMimic</a>, 
-        I developed a reinforcement learning framework in IsaacLab that combines adversarial imitation, explicit motion tracking, 
-        and task-specific objectives. 
+        <a href="https://arxiv.org/abs/1804.02717" target="_blank" rel="noopener noreferrer">DeepMimic</a>
+        by combining adversarial imitation, explicit motion tracking,
+        and task-specific objectives.
       </p>
     </section>
 
     <section class="project-demo" id="video">
-    <div class="hero-comparison refs-2">
-      <div class="hero-panel">
-        <video src="../assets/humanoid_jump.mp4" autoplay muted loop playsinline></video>
-        <span class="hero-label">Learned Policy</span>
-      </div>
-      <div class="hero-refs">
+      <div class="hero-comparison refs-2">
         <div class="hero-panel">
-          <video src="../assets/walk.mp4" autoplay muted loop playsinline></video>
-          <span class="hero-label">Ref - Walk</span>
+          <video src="../assets/humanoid_jump.mp4" autoplay muted loop playsinline></video>
+          <span class="hero-label">Learned Policy</span>
         </div>
-        <div class="hero-panel">
-          <video src="../assets/jump.mp4" autoplay muted loop playsinline></video>
-          <span class="hero-label">Ref - Jump</span>
+        <div class="hero-refs">
+          <div class="hero-panel">
+            <video src="../assets/walk.mp4" autoplay muted loop playsinline></video>
+            <span class="hero-label">Ref: Walk</span>
+          </div>
+          <div class="hero-panel">
+            <video src="../assets/jump.mp4" autoplay muted loop playsinline></video>
+            <span class="hero-label">Ref: Jump</span>
+          </div>
         </div>
       </div>
-    </div>
     </section>
 
     <h2 id="framework">Methodology</h2>
-    <p> A single policy is conditioned on proprioceptive observations \(s_t\),
-      continuous task commands \(c_t\), discrete behavior signals \(b_t\),
-      and a motion phase \(\phi_t\). </p>
-    <p class="math-display">\[ a_t \sim \pi_\theta(\cdot \mid s_t, c_t, b_t, \phi_t) \]</p>
-    <br>
-    <p>
-      Reward terms and their respective weights are determined by the active behavior.
-     </p>
-    <p class="math-display">\[ r_t = r_{\text{task}}^{(b_t)} + \lambda_{\text{track}}^{(b_t)} r_{\text{track}} + \lambda_{\text{AMP}}^{(b_t)} r_{\text{AMP}}\]</p>
-    <br>
-    <figure class="paper-figure">
-      <div class="paper-diagram"><img src="../assets/trigger.svg" alt="Behavior trigger diagram" /></div>
-    </figure>
-    <p> Reference motions may be initialized at arbitary phases during episode initialization, however, triggered mid-episode behaviors will begin at phase zero.</p>
 
-  </p>
-     <br>
-     <br>
-
-    <!-- <h2 id="experiments">Experiments</h2>
     <p>
-      The exact configurations can be found <a href="https://github.com/tonyroumi/move-it-move-it/tree/main/configs">here</a>.
-    </p> -->
+      A repertoire of behaviors is learned
+      through a motion-conditioned reinforcement learning framework,
+      following the standard Markov decision process (MDP) formulation.
+    </p>
+
+    <p>
+      The policy is trained using
+      <a href="https://arxiv.org/abs/1707.06347" target="_blank" rel="noopener noreferrer">Proximal Policy Optimization (PPO)</a>.
+    </p>
+
+    <br>
+
+    <p>
+      At the beginning of each episode, a motion \(m \in \mathcal{M}\)
+      is sampled according to a motion distribution \(m \sim p(m)\).
+    </p>
+
+    <p>
+      Throughout an episode, the environment can trigger transitions
+      between motions at eligible time steps:
+    </p>
+
+    <p class="math-display">
+      \[
+        z_t \sim p_{\text{trigger}}(\cdot),
+        \qquad z_t \in \mathcal{M} \cup \{\varnothing\},
+      \]
+    </p>
+
+    <p>
+      where \(z_t\) denotes the motion to be triggered and
+      \(\varnothing\) represents the absence of a trigger.
+      When a motion is triggered, the environment transitions
+      to the corresponding motion:
+    </p>
+
+    <p class="math-display">
+      \[
+        m_{t+1} = z_t
+        \qquad \text{if } z_t \neq \varnothing.
+      \]
+    </p>
+
+    <p>
+      The active motion then persists until
+      completion, at which point the environment returns to its
+      steady-state motion \(m_{\text{ss}}\).
+    </p>
+
+    <br>
+
+    <p>
+      Actions are sampled according to a policy \(\pi_\theta\) conditioned on local-frame proprioceptive
+      observations \(o_t\), motion-specific task commands \(c_t^{(m_t)}\), a discrete motion
+      identifier \(m_t\), and a normalized phase \(\phi_t^{(m_t)} \in [0,1]\):
+    </p>
+
+    <p class="math-display">
+      \[
+        a_t \sim \pi_\theta
+        \left(
+          \cdot \mid
+          o_t,\,
+          c_t^{(m_t)},\,
+          m_t,\,
+          \phi_t^{(m_t)}
+        \right).
+      \]
+    </p>
+
+    <p>
+      The agent applies the action \(a_t\), resulting in a new
+      state \(s_{t+1}\) and a scalar reward \(r_t\):
+    </p>
+
+    <p class="math-display">
+      \[
+        r_t = \mathcal{R}^{(m_t)}
+        \left(
+          s_t, a_t, s_{t+1};
+          c_t^{(m_t)}, \phi_t^{(m_t)}
+        \right),
+      \]
+    </p>
+
+    <p>
+      where \(\{\mathcal{R}^{(m)}\}_{m \in \mathcal{M}}\) denotes
+      the family of motion-specific reward functions.
+    </p>
+
+    <br>
+
+    <p>
+      Each motion-specific reward function combines task-specific
+      objectives, adversarial imitation as proposed in
+      <a href="https://arxiv.org/abs/2104.02180">AMP</a>,
+      and explicit motion tracking following
+      <a href="https://doi.org/10.1145/3197517.3201311">DeepMimic</a>:
+    </p>
+
+    <p class="math-display">
+      \[
+        \mathcal{R}^{(m_t)}
+        =
+          \lambda_{\text{task}}^{(m_t)} \mathcal{R}_{\text{task}}^{(m_t)}
+          + \lambda_{\text{adv}}^{(m_t)} \mathcal{R}_{\text{adv}}
+          + \lambda_{\text{track}}^{(m_t)} \mathcal{R}_{\text{track}}^{(m_t)}.
+      \]
+    </p>
+
+    <p>
+      Evaluating the reward function at time step \(t\) yields
+      the scalar reward:
+    </p>
+
+    <p class="math-display">
+      \[
+        r_t =
+          \lambda_{\text{task}}^{(m_t)} r_{\text{task},t}^{(m_t)}
+          + \lambda_{\text{adv}}^{(m_t)} r_{\text{adv},t}
+          + \lambda_{\text{track}}^{(m_t)} r_{\text{track},t}^{(m_t)}.
+      \]
+    </p>
+
+    <br>
+
+    <p>
+      Additionally, termination conditions are defined by the
+      active motion \(m_t\):
+    </p>
+
+    <p class="math-display">
+      \[
+        \mathcal{D}^{(m_t)} =
+        \mathcal{D}_{\text{dev.}}^{(m_t)}
+        \lor
+        \mathcal{D}_{\text{unhealthy}}^{(m_t)}.
+      \]
+    </p>
+
+    <h2 id="experiments">Experiments</h2>
 
     <h3>Stylistic Locomotion with Triggered Dance Behaviors</h3>
+
     <div class="hero-comparison refs-3">
       <div class="hero-panel">
         <video src="../assets/humanoid_dance.mp4" autoplay muted loop playsinline></video>
@@ -101,44 +226,54 @@
       <div class="hero-refs">
         <div class="hero-panel">
           <video src="../assets/walk.mp4" autoplay muted loop playsinline></video>
-          <span class="hero-label">Ref - Walk</span>
+          <span class="hero-label">Ref: Walk</span>
         </div>
         <div class="hero-panel">
           <video src="../assets/disco_crop.mp4" autoplay muted loop playsinline></video>
-          <span class="hero-label">Ref - Disco</span>
+          <span class="hero-label">Ref: Disco</span>
         </div>
         <div class="hero-panel">
           <video src="../assets/step_touch.mp4" autoplay muted loop playsinline></video>
-          <span class="hero-label">Ref - Step Touch</span>
+          <span class="hero-label">Ref: Step Touch</span>
         </div>
       </div>
     </div>
-    <br>
-        <p>
-      The policy learns point-goal locomotion through a combination of task rewards and adversarial imitation, while two dance motions are learned through explicit motion tracking and phase conditioning.
-    </p>
-    
-    
+
     <br>
 
-    <h2>Discussion and Limitations</h2>
     <p>
-      Precise crediting of transitions between behaviors was difficult. When a new
+      The policy learns point-goal locomotion through task rewards and adversarial imitation,
+      while two dance motions are learned through explicit motion tracking.
+    </p>
+
+    <h2 id="discussion">Discussion and Limitations</h2>
+
+    <p>
+      The framework provides a unified approach to learning behaviors with varying objectives.
+      Conditioning a single policy on the active motion allows these behaviors
+      to be executed sequentially without switching between independently trained controllers.
+    </p>
+
+    <p>
+      However, balancing adversarial imitation, explicit motion tracking, and task-specific rewards across
+      motions required extensive tuning, and the resulting behaviors were highly sensitive to their relative
+      weights.
+    </p>
+
+    <p>
+      Precise credit assignment during transitions between behaviors was also challenging. When a new
       reference motion is triggered, the robot is often nowhere near that
-      motion's initial configuration. The start of the clip then asks for
-      something the robot can never do.
+      motion's initial configuration. The start of the clip then imposes tracking objectives that the robot cannot satisfy.
     </p>
 
     <p>
-      Balancing objectives was delicate. Tracking,
-      task, and adversarial style rewards interact with each other, and the
-      resulting behavior was quite sensitive to how they were weighted.
-      Adversarial imitation was prone to mode collapse for some behaviors.
+      Although the framework provides a common formulation for incorporating new behaviors, each additional
+      behavior generally requires another round of reward tuning.
     </p>
 
     <p>
-      Overall, the approach depends heavily on reward weighting, and each new behavior usually meant
-      another round of tuning. Better-normalized objectives would help mitigate.
+      Better-normalized objectives and
+      transition-aware motion conditioning would help mitigate some of these issues.
     </p>
 
     <footer>
