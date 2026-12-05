@@ -15,6 +15,7 @@
     hr { margin-bottom: 34px; }
     h2 { margin-top: 46px; }
     h3 { margin: 28px 0 6px; font-size: 1.03rem; line-height: 1.4; }
+    .media-link { margin-top: 6px; }
   </style>
 </head>
 <body>
@@ -38,7 +39,7 @@
 
     <section class="project-overview" id="overview">
       <p>
-        This project explores how reference motions can be used to learn and compose
+        In this project I explore how reference motions can be used to learn and compose
         behaviors within a single policy for a humanoid robot.
       </p>
 
@@ -76,12 +77,7 @@
     <p>
       A repertoire of behaviors is learned
       through a motion-conditioned reinforcement learning framework,
-      following the standard Markov decision process (MDP) formulation.
-    </p>
-
-    <p>
-      The policy is trained using
-      <a href="https://arxiv.org/abs/1707.06347" target="_blank" rel="noopener noreferrer">Proximal Policy Optimization (PPO)</a>.
+      following the standard Markov decision process (MDP) formulation and trained using <a href="https://arxiv.org/abs/1707.06347" target="_blank" rel="noopener noreferrer">Proximal Policy Optimization (PPO)</a>.
     </p>
 
     <br>
@@ -216,7 +212,7 @@
 
     <h2 id="experiments">Experiments</h2>
 
-    <h3>Stylistic Locomotion with Triggered Dance Behaviors</h3>
+    <h3>Steady-State Stylistic Locomotion \(m_{\text{ss}}\) with Triggered Dance Behaviors</h3>
 
     <div class="hero-comparison refs-3">
       <div class="hero-panel">
@@ -239,29 +235,25 @@
       </div>
     </div>
 
-    <br>
-
-    <p>
-      The policy learns point-goal locomotion through task rewards and adversarial imitation,
-      while two dance motions are learned through explicit motion tracking.
-    </p>
+    <div class="media-link">
+      <a href="https://github.com/tonyroumi/move-it-move-it/blob/main/configs/manifests/dance_manifest.yaml" target="_blank" rel="noopener noreferrer">config</a>
+    </div>
 
     <h2 id="discussion">Discussion and Limitations</h2>
-
     <p>
-      The framework provides a unified approach to learning behaviors with varying objectives.
-      Conditioning a single policy on the active motion allows these behaviors
-      to be executed sequentially without switching between independently trained controllers.
+      The framework enables a single policy to learn a repertoire of behaviors
+      and transitions between them by allowing new behaviors to be triggered
+      during an episode.
     </p>
 
     <p>
       However, balancing adversarial imitation, explicit motion tracking, and task-specific rewards across
-      motions required extensive tuning, and the resulting behaviors were highly sensitive to their relative
+      motions required extensive tuning, and the resulting behaviors were sensitive to their relative
       weights.
     </p>
 
     <p>
-      Precise credit assignment during transitions between behaviors was also challenging. When a new
+      Additionally, precise credit assignment during transitions between behaviors was not always possible. When a new
       reference motion is triggered, the robot is often nowhere near that
       motion's initial configuration. The start of the clip then imposes tracking objectives that the robot cannot satisfy.
     </p>
